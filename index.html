@@ -8,7 +8,8 @@
 <meta name="claude:search" content="Trang cho tài xế giao đồ ăn: nhập số điện thoại quán để xem đánh giá của tài xế khác và viết đánh giá mới bằng số sao kèm một dòng ghi chú. Tra cứu review quán cho shipper.">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1222;--card:#1a1e33;--ink:#eef0fa;--mute:#9aa3c4;--a:#3347d6;--a2:#43298f;--star:#f5a300;--line:#2c3252;color-scheme:dark}
+:root{--bg:#fff;--card:#f4f4f6;--ink:#1a1c24;--mute:#5f6472;--a:#e8590c;--a2:#f57c00;--star:#f5a300;--line:#dcdde3;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0f1222;--card:#1a1e33;--ink:#eef0fa;--mute:#9aa3c4;--line:#2c3252;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
 header{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px 24px;border-radius:0 0 28px 28px}
@@ -57,18 +58,48 @@ nav button[aria-selected="true"]{background:var(--a);border-color:var(--a);color
 #ca{grid-column:1/-1;cursor:pointer;color:var(--mute)}
 #khung img.h{float:none;display:block;width:100%;height:auto;max-height:320px;object-fit:contain;border-radius:10px;margin:6px 0 0}
 [hidden]{display:none!important}
+/* Chat toàn màn hình */
+body.c{position:fixed;top:0;left:0;right:0;height:var(--h,100dvh);display:flex;flex-direction:column;overflow:hidden}
+body.c header{display:none}
+body.c main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px}
+body.c nav{margin:0 0 8px}
+body.c #chat{flex:1;min-height:0;display:flex;flex-direction:column}
+body.c #khung{flex:1;height:auto;min-height:0;overscroll-behavior:contain}
+body.c #fc{margin-top:8px;padding:10px;gap:8px}
+body.c #fc input{padding:10px}
+/* Avatar cạnh tên, gửi ảnh cạnh tin nhắn */
+#fc{grid-template-columns:48px 1fr auto;align-items:center}
+#fc #chon{grid-area:1/1;justify-content:center;width:48px;height:48px;border-radius:50%;border:2px dashed var(--mute);overflow:hidden;font-size:.8rem}
+#fc #ten{grid-area:1/2/2/4}
+#fc #ca{grid-area:2/1;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:var(--a);font-size:1.4rem}
+#fc #tin{grid-area:2/2;min-width:0}
+#fc button{grid-area:2/3}
+#chon #xem{width:100%;height:100%}
+#xem:not([hidden])+span{display:none}
+/* Bong bóng chat: người khác bên trái, mình bên phải */
+#khung div{align-self:flex-start;max-width:82%;border-radius:18px 18px 18px 4px}
+#khung div.toi{align-self:flex-end;background:var(--a);color:#fff;border-radius:18px 18px 4px 18px}
+#khung div.toi small{color:#dfe3ff;text-align:right}
+#khung div.toi a{color:#ffd36b}
+#khung div.toi img:not(.h){display:none}
+#khung small{font-size:.75rem}
+#sos{margin-bottom:8px;padding:10px}
+#fs{margin:0 0 8px;padding:12px;gap:8px}
+#fs p{margin:0;font-size:.85rem}
+#sos small{display:block;font-weight:400;font-size:.8rem;margin-top:2px}
+#sos{font-size:.75rem;line-height:1.35;padding:8px 10px}
+#sos small{font-size:.68rem}
+#bt{align-self:flex-end;width:auto;padding:3px 10px;margin-bottom:6px;border-radius:99px;font-size:.75rem;color:var(--mute)}
+#khung div.toi small{color:#fff}
+#khung div.toi a{color:#fff;text-decoration:underline}
+#khung a{color:var(--a)}
+nav #theme{width:48px;flex:none;padding:8px}
 </style>
 </head>
 <body>
 <header><div><h1>Quán này sao?</h1><p>Tài xế đánh giá cho tài xế</p></div></header>
 <main>
-<nav><button type="button" id="t1" aria-selected="true">Tra quán</button><button type="button" id="t2" aria-selected="false">Chat tài xế</button></nav>
-<button type="button" id="sos">Cần giúp</button>
-<form id="fs" hidden>
-<input id="vd" maxlength="80" placeholder="Bị gì? VD: bể bánh" aria-label="Bạn bị gì">
-<p>Vị trí của bạn sẽ hiện trong chat, ai có link cũng thấy.</p>
-<button id="gs">Gửi kèm vị trí</button>
-</form>
+<nav><button type="button" id="t1" aria-selected="true">Tra quán</button><button type="button" id="t2" aria-selected="false">Chat tài xế</button><button type="button" id="theme"></button></nav>
 <div id="tra">
 <input id="sdt" type="tel" inputmode="numeric" autocomplete="off" placeholder="SĐT quán" aria-label="Số điện thoại quán">
 <p id="mau">Bản mẫu, thử số 0900000001 hoặc 0900000002.</p>
@@ -85,14 +116,21 @@ nav button[aria-selected="true"]{background:var(--a);border-color:var(--a);color
 </form>
 </div>
 <div id="chat" hidden>
+<button type="button" id="bt" aria-expanded="true">Ẩn nút cần giúp ▴</button>
+<button type="button" id="sos">Gặp vấn đề? Bấm gửi định vị cho anh em giúp<small>VD: bể bánh, bị té, hết xăng,…</small></button>
+<form id="fs" hidden>
+<input id="vd" maxlength="80" placeholder="Bị gì? VD: bể bánh" aria-label="Bạn bị gì">
+<p>Vị trí của bạn sẽ hiện trong chat, ai có link cũng thấy.</p>
+<button id="gs">Gửi kèm vị trí</button>
+</form>
 <div id="khung" aria-live="polite"></div>
 <p id="lc" role="alert"></p>
 <form id="fc">
-<label id="chon"><img id="xem" alt="" hidden><span>Chọn ảnh đại diện</span><input id="avt" type="file" accept="image/*" hidden></label>
+<label id="chon"><img id="xem" alt="" hidden><span>Avt</span><input id="avt" aria-label="Đổi ảnh đại diện" type="file" accept="image/*" hidden></label>
 <input id="ten" maxlength="20" placeholder="Tên của bạn" aria-label="Tên của bạn">
 <input id="tin" maxlength="200" placeholder="Nhắn cho anh em" aria-label="Tin nhắn" autocomplete="off">
 <button>Gửi</button>
-<label id="ca"><span id="tenanh">📷 Gửi ảnh</span><input id="hinh" type="file" accept="image/*" hidden></label>
+<label id="ca"><span id="tenanh">📷</span><input id="hinh" aria-label="Gửi ảnh" type="file" accept="image/*" hidden></label>
 </form>
 </div>
 </main>
@@ -177,16 +215,28 @@ function veChat(ds){
   const k=$('khung'),cuoi=k.scrollHeight-k.scrollTop-k.clientHeight<40;
   k.replaceChildren(...ds.map(m=>{
     const o=document.createElement('div'),d=document.createElement('small'),t=document.createElement('span');
+    if(m.toi||cuaToi.includes(khoa(m)))o.className='toi';
     d.textContent=m.ten+', '+new Date(m.luc).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
     const p=m.nd.split(' https://www.google.com/maps?q=');
     t.textContent=p[0];o.append(d,t);
     if(/^data:image\/jpeg;base64,/.test(m.anh||'')){const h=new Image();h.src=m.anh;h.alt='';o.prepend(h);}
     if(/^data:image\/jpeg;base64,/.test(m.hinh||'')){const g=new Image();g.src=m.hinh;g.alt='Ảnh gửi kèm';g.className='h';o.append(g);}
-    if(p.length===2&&/^-?[\d.]+,-?[\d.]+$/.test(p[1])){const a=document.createElement('a');a.href='https://www.google.com/maps?q='+p[1];a.target='_blank';a.rel='noopener';a.textContent='Xem vị trí';o.append(a);}return o;
+    if(p.length===2&&Date.now()-new Date(m.luc)<1800000&&/^-?[\d.]+,-?[\d.]+$/.test(p[1])){const a=document.createElement('a');a.href='https://www.google.com/maps?q='+p[1];a.target='_blank';a.rel='noopener';a.textContent='Xem vị trí';o.append(a);}return o;
   }));
   if(cuoi)k.scrollTop=k.scrollHeight;
 }
 let kho=[],dangTaiChat=false;
+// máy này nhớ tin nào do mình gửi
+let cuaToi=[];
+try{cuaToi=JSON.parse(localStorage.getItem('cuaToi'))||[];}catch(e){}
+const khoa=m=>m.luc+'|'+m.ten;
+async function nho(r){
+  try{
+    cuaToi=cuaToi.concat((await r.json()).map(khoa)).slice(-200);
+    veChat(kho);
+    localStorage.setItem('cuaToi',JSON.stringify(cuaToi));
+  }catch(e){}
+}
 async function taiChat(){
   if($('chat').hidden||document.hidden||dangTaiChat)return;
   if(MAU){veChat(tinMau);return;}
@@ -203,13 +253,44 @@ async function taiChat(){
   }catch(e){$('lc').textContent='Chưa tải được tin nhắn.';}
   dangTaiChat=false;
 }
+const cuoiChat=()=>{$('khung').scrollTop=$('khung').scrollHeight;};
 function tab(c){
   $('chat').hidden=!c;$('tra').hidden=c;
   $('t1').setAttribute('aria-selected',!c);$('t2').setAttribute('aria-selected',c);
-  if(c){taiChat();$('khung').scrollTop=$('khung').scrollHeight;}
+  document.body.classList.toggle('c',c);
+  if(c){scrollTo(0,0);taiChat();cuoiChat();}
 }
+// co khung chat lại khi bàn phím bật lên
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
+  document.body.style.setProperty('--h',visualViewport.height+'px');
+  if(!$('chat').hidden){scrollTo(0,0);cuoiChat();}
+});
+function giaoDien(toi){
+  document.documentElement.dataset.theme=toi?'dark':'light';
+  $('theme').textContent=toi?'☀️':'🌙';
+  $('theme').setAttribute('aria-label',toi?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối');
+}
+let nenToi=false;
+try{nenToi=localStorage.getItem('nen')==='toi';}catch(e){}
+giaoDien(nenToi);
+$('theme').onclick=()=>{
+  nenToi=!nenToi;giaoDien(nenToi);
+  try{localStorage.setItem('nen',nenToi?'toi':'sang');}catch(e){}
+};
 $('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
 setInterval(taiChat,5000);
+// vẽ lại mỗi phút để ẩn định vị quá 30 phút
+setInterval(()=>{if(!$('chat').hidden)veChat(MAU?tinMau:kho);},60000);
+function batSos(mo){
+  $('sos').hidden=!mo;if(!mo)$('fs').hidden=true;
+  $('bt').textContent=mo?'Ẩn nút cần giúp ▴':'🆘 Hiện nút cần giúp ▾';
+  $('bt').setAttribute('aria-expanded',mo);
+}
+try{batSos(localStorage.getItem('sosTat')!=='1');}catch(e){}
+$('bt').onclick=()=>{
+  const mo=$('sos').hidden;batSos(mo);
+  try{localStorage.setItem('sosTat',mo?'':'1');}catch(e){}
+};
 $('sos').onclick=()=>{$('fs').hidden=!$('fs').hidden;};
 $('fs').onsubmit=e=>{
   e.preventDefault();$('gs').disabled=true;$('gs').textContent='Đang lấy vị trí…';
@@ -217,8 +298,8 @@ $('fs').onsubmit=e=>{
     const ten=$('ten').value.trim()||'Ẩn danh';
     const nd=('CẦN GIÚP: '+($('vd').value.trim()||'đang gặp sự cố'))+(vt?' https://www.google.com/maps?q='+vt:' (không lấy được vị trí)');
     let ok=true;
-    if(MAU)tinMau.push({ten,nd,anh,luc:Date.now()});
-    else try{ok=(await fetch(CHAT,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ten,nd,anh})})).ok;}catch(err){ok=false;}
+    if(MAU)tinMau.push({ten,nd,anh,toi:true,luc:Date.now()});
+    else try{const r=await fetch(CHAT,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({ten,nd,anh})});ok=r.ok;if(ok)await nho(r);}catch(err){ok=false;}
     $('gs').disabled=false;$('gs').textContent=ok?'Gửi kèm vị trí':'Chưa gửi được, bấm lại';
     if(ok){$('fs').hidden=true;$('vd').value='';tab(true);}
   };
@@ -243,7 +324,8 @@ $('avt').onchange=()=>{
   img.src=u;
 };
 let hinh='';
-function xoaHinh(){hinh='';$('hinh').value='';$('tenanh').textContent='📷 Gửi ảnh';}
+function daChon(){$('tenanh').textContent='✅';$('tin').placeholder='Đã chọn ảnh, bấm Gửi';}
+function xoaHinh(){hinh='';$('hinh').value='';$('tenanh').textContent='📷';$('tin').placeholder='Nhắn cho anh em';}
 $('hinh').onchange=()=>{
   const f=$('hinh').files[0];if(!f)return;
   const img=new Image(),u=URL.createObjectURL(f);
@@ -252,7 +334,7 @@ $('hinh').onchange=()=>{
     c.width=Math.round(img.width*t);c.height=Math.round(img.height*t);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     hinh=c.toDataURL('image/jpeg',.6);URL.revokeObjectURL(u);
-    $('tenanh').textContent='Đã chọn ảnh, bấm Gửi';
+    daChon();
   };
   img.onerror=()=>{xoaHinh();$('lc').textContent='Không đọc được ảnh này.';};
   img.src=u;
@@ -264,12 +346,13 @@ $('fc').onsubmit=async e=>{
   const h=hinh;
   try{localStorage.setItem('ten',$('ten').value.trim());}catch(e){}
   $('tin').value='';xoaHinh();
-  if(MAU){tinMau.push({ten,nd,anh,hinh:h,luc:Date.now()});taiChat();return;}
+  if(MAU){tinMau.push({ten,nd,anh,hinh:h,toi:true,luc:Date.now()});taiChat();return;}
   try{
-    const r=await fetch(CHAT,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ten,nd,anh,hinh:h})});
+    const r=await fetch(CHAT,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({ten,nd,anh,hinh:h})});
     if(!r.ok)throw 0;
-    taiChat();
-  }catch(e){$('tin').value=nd;hinh=h;if(h)$('tenanh').textContent='Đã chọn ảnh, bấm Gửi';$('lc').textContent='Chưa gửi được.';}
+    await nho(r);
+    await taiChat();cuoiChat();
+  }catch(e){$('tin').value=nd;hinh=h;if(h)daChon();$('lc').textContent='Chưa gửi được.';}
 };
 </script>
 </body>
